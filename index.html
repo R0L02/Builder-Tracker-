@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Builder Brigade – Project Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0d;
+    --surface: #1a1a16;
+    --surface2: #222219;
+    --border: #2e2e28;
+    --amber: #f5a623;
+    --amber-dim: #b37818;
+    --green: #5ccc7a;
+    --red: #e05252;
+    --blue: #5b9cf6;
+    --text: #e8e4d8;
+    --muted: #7a7768;
+    --label: #4a4a3e;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--amber);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--amber);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo span { color: var(--text); }
+  .header-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.6;
+  }
+  .header-meta strong { color: var(--amber); }
+
+  /* NAV TABS */
+  nav {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 28px;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 14px 22px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+  /* MAIN LAYOUT */
+  main { padding: 28px; max-width: 1400px; margin: 0 auto; }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* STAT CARDS */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--amber-dim);
+    padding: 18px 20px;
+    border-radius: 2px;
+  }
+  .stat-card.green { border-top-color: var(--green); }
+  .stat-card.red { border-top-color: var(--red); }
+  .stat-card.blue { border-top-color: var(--blue); }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 1px;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+  /* SECTION HEADERS */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--amber);
+  }
+  .btn {
+    background: var(--amber);
+    color: #000;
+    border: none;
+    padding: 8px 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: #ffc04a; }
+  .btn.ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn.ghost:hover { border-color: var(--amber); color: var(--amber); }
+
+  /* TWO COLUMN */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--surface2); }
+  th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 12px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .badge-green { background: rgba(92,204,122,0.12); color: var(--green); border: 1px solid rgba(92,204,122,0.3); }
+  .badge-amber { background: rgba(245,166,35,0.12); color: var(--amber); border: 1px solid rgba(245,166,35,0.3); }
+  .badge-red { background: rgba(224,82,82,0.12); color: var(--red); border: 1px solid rgba(224,82,82,0.3); }
+  .badge-blue { background: rgba(91,156,246,0.12); color: var(--blue); border: 1px solid rgba(91,156,246,0.3); }
+  .badge-gray { background: rgba(122,119,104,0.12); color: var(--muted); border: 1px solid rgba(122,119,104,0.3); }
+
+  /* PROGRESS BAR */
+  .progress-wrap { background: var(--label); border-radius: 2px; height: 6px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; border-radius: 2px; background: var(--amber); transition: width 0.6s ease; }
+  .progress-fill.green { background: var(--green); }
+  .progress-fill.red { background: var(--red); }
+
+  /* PHASE CARDS */
+  .phase-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .phase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .phase-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .phase-card.complete::before { background: var(--green); }
+  .phase-card.active::before { background: var(--amber); }
+  .phase-card.upcoming::before { background: var(--label); }
+  .phase-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--label);
+    position: absolute;
+    right: 14px;
+    top: 8px;
+    line-height: 1;
+  }
+  .phase-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1.5px;
+    margin-bottom: 4px;
+  }
+  .phase-dates {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .task-list { list-style: none; }
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 12px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .task-item:last-child { border-bottom: none; }
+  .task-item.done { color: var(--text); text-decoration: line-through; opacity: 0.5; }
+  .checkmark {
+    width: 14px; height: 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 9px;
+    color: var(--green);
+    background: transparent;
+    transition: all 0.15s;
+  }
+  .task-item.done .checkmark { background: rgba(92,204,122,0.15); border-color: var(--green); }
+
+  /* BUDGET */
+  .budget-summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .budget-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .budget-bar-label strong { color: var(--text); }
+  .big-progress { height: 12px; margin-bottom: 18px; }
+  .budget-legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; color: var(--muted);
+  }
+  .legend-dot { width: 10px; height: 10px; border-radius: 1px; }
+
+  /* LOG ENTRIES */
+  .log-entries { display: flex; flex-direction: column; gap: 12px; }
+  .log-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber-dim);
+    border-radius: 0 2px 2px 0;
+    padding: 14px 18px;
+  }
+  .log-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .log-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+  .log-weather { font-size: 11px; color: var(--muted); }
+  .log-body { font-size: 13px; line-height: 1.6; margin-bottom: 8px; }
+  .log-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .log-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 2px;
+  }
+
+  /* SUBCONTRACTORS */
+  .sub-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .sub-avatar {
+    width: 42px; height: 42px;
+    background: var(--label);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--amber);
+    flex-shrink: 0;
+  }
+  .sub-name { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+  .sub-trade {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .sub-contact { font-size: 12px; color: var(--muted); }
+  .sub-rating { color: var(--amber); font-size: 12px; }
+  .sub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+
+  /* MODAL */
+  .modal-bg {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--amber);
+    border-radius: 2px;
+    padding: 28px;
+    width: 480px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: var(--amber);
+    margin-bottom: 20px;
+  }
+  .form-group { margin-bottom: 16px; }
+  label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input, textarea, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--amber); }
+  textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* OVERALL PROGRESS BANNER */
+  .progress-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .progress-banner-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .progress-banner-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--amber);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .progress-banner-bar { flex: 1; }
+  .progress-banner-detail {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚒ Builder<span>Brigade</span></div>
+  <div class="header-meta">
+    <strong>MAPLE RIDGE BUILD</strong><br>
+    123 Ridgewood Ave · Est. Completion: <strong>Nov 2025</strong>
+  </div>
+</header>
+
+<nav>
+  <div class="tab active" onclick="switchTab('overview')">Overview</div>
+  <div class="tab" onclick="switchTab('phases')">Phases</div>
+  <div class="tab" onclick="switchTab('budget')">Budget</div>
+  <div class="tab" onclick="switchTab('logs')">Daily Logs</div>
+  <div class="tab" onclick="switchTab('subs')">Subcontractors</div>
+</nav>
+
+<main>
+
+<!-- ===== OVERVIEW ===== -->
+<div class="panel active" id="panel-overview">
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-label">Overall Progress</div>
+      <div class="stat-value">47%</div>
+      <div class="progress-wrap" style="margin-top:10px"><div class="progress-fill" style="width:47%"></div></div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Days Elapsed</div>
+      <div class="stat-value">84</div>
+      <div class="stat-sub">of 240 planned</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Budget Remaining</div>
+      <div class="stat-value">$87K</div>
+      <div class="stat-sub">of $210K total</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Open Issues</div>
+      <div class="stat-value">3</div>
+      <div class="stat-sub">1 critical</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Active Subs</div>
+      <div class="stat-value">5</div>
+      <div class="stat-sub">on site this week</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="section-header">
+        <div class="section-title">Current Phase</div>
+        <span class="badge badge-amber">In Progress</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Phase</th><th>Status</th><th>Progress</th></tr></thead>
+          <tbody>
+            <tr><td>01 – Site Prep</td><td><span class="badge badge-green">Complete</span></td><td>100%</td></tr>
+            <tr><td>02 – Foundation</td><td><span class="badge badge-green">Complete</span></td><td>100%</td></tr>
+            <tr><td>03 – Framing</td><td><span class="badge badge-amber">Active</span></td><td>
+              <div>65%</div>
+              <div class="progress-wrap"><div class="progress-fill" style="width:65%"></div></div>
+            </td></tr>
+            <tr><td>04 – Roofing</td><td><span class="badge badge-blue">Scheduled</span></td><td>0%</td></tr>
+            <tr><td>05 – Rough MEP</td><td><span class="badge badge-gray">Upcoming</span></td><td>0%</td></tr>
+            <tr><td>06 – Insulation</td><td><span class="badge badge-gray">Upcoming</span></td><td>0%</td></tr>
+            <tr><td>07 – Drywall</td><td><span class="badge badge-gray">Upcoming</span></td><td>0%</td></tr>
+            <tr><td>08 – Finishes</td><td><span class="badge badge-gray">Upcoming</span></td><td>0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-header">
+        <div class="section-title">Recent Log Entries</div>
+        <button class="btn ghost" onclick="switchTab('logs')">View All</button>
+      </div>
+      <div class="log-entries" id="overview-logs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PHASES ===== -->
+<div class="panel" id="panel-phases">
+  <div class="section-header">
+    <div class="section-title">Build Phases & Milestones</div>
+    <button class="btn" onclick="openModal('phase-modal')">+ Add Task</button>
+  </div>
+  <div class="phase-grid" id="phase-grid"></div>
+</div>
+
+<!-- ===== BUDGET ===== -->
+<div class="panel" id="panel-budget">
+  <div class="section-header">
+    <div class="section-title">Budget vs. Actual</div>
+    <button class="btn" onclick="openModal('budget-modal')">+ Add Expense</button>
+  </div>
+  <div class="budget-summary">
+    <div class="budget-bar-label">
+      <span>Total Spent <strong id="spent-label">$123,000</strong></span>
+      <span>Budget <strong>$210,000</strong></span>
+    </div>
+    <div class="progress-wrap big-progress">
+      <div class="progress-fill" id="budget-bar" style="width:58.6%"></div>
+    </div>
+    <div class="budget-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Under budget</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div>On budget</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Over budget</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table id="budget-table">
+      <thead><tr>
+        <th>Category</th>
+        <th>Budgeted</th>
+        <th>Actual</th>
+        <th>Variance</th>
+        <th>Status</th>
+      </tr></thead>
+      <tbody id="budget-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== DAILY LOGS ===== -->
+<div class="panel" id="panel-logs">
+  <div class="section-header">
+    <div class="section-title">Daily Site Logs</div>
+    <button class="btn" onclick="openModal('log-modal')">+ New Log</button>
+  </div>
+  <div class="log-entries" id="all-logs"></div>
+</div>
+
+<!-- ===== SUBCONTRACTORS ===== -->
+<div class="panel" id="panel-subs">
+  <div class="section-header">
+    <div class="section-title">Subcontractor Directory</div>
+    <button class="btn" onclick="openModal('sub-modal')">+ Add Sub</button>
+  </div>
+  <div class="sub-grid" id="sub-grid"></div>
+</div>
+
+</main>
+
+<!-- MODALS -->
+<div class="modal-bg" id="log-modal">
+  <div class="modal">
+    <div class="modal-title">New Daily Log</div>
+    <div class="form-row">
+      <div class="form-group"><label>Date</label><input type="date" id="log-date"></div>
+      <div class="form-group"><label>Weather</label><input type="text" id="log-weather" placeholder="e.g. Sunny 72°F"></div>
+    </div>
+    <div class="form-group"><label>Phase</label>
+      <select id="log-phase">
+        <option>Site Prep</option><option>Foundation</option><option>Framing</option>
+        <option>Roofing</option><option>Rough MEP</option><option>Insulation</option>
+        <option>Drywall</option><option>Finishes</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Notes</label><textarea id="log-notes" placeholder="What was accomplished today..."></textarea></div>
+    <div class="form-group"><label>Tags (comma separated)</label><input type="text" id="log-tags" placeholder="e.g. framing, lumber, inspection"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal('log-modal')">Cancel</button>
+      <button class="btn" onclick="addLog()">Save Log</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="budget-modal">
+  <div class="modal">
+    <div class="modal-title">Add Expense</div>
+    <div class="form-group"><label>Category</label><input type="text" id="exp-cat" placeholder="e.g. Lumber, Concrete, Labor"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Budgeted ($)</label><input type="number" id="exp-budget" placeholder="0"></div>
+      <div class="form-group"><label>Actual ($)</label><input type="number" id="exp-actual" placeholder="0"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal('budget-modal')">Cancel</button>
+      <button class="btn" onclick="addExpense()">Add Expense</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="sub-modal">
+  <div class="modal">
+    <div class="modal-title">Add Subcontractor</div>
+    <div class="form-row">
+      <div class="form-group"><label>Name</label><input type="text" id="sub-name" placeholder="Full name or company"></div>
+      <div class="form-group"><label>Trade</label><input type="text" id="sub-trade" placeholder="e.g. Electrician"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone</label><input type="tel" id="sub-phone" placeholder="(555) 000-0000"></div>
+      <div class="form-group"><label>Rate</label><input type="text" id="sub-rate" placeholder="e.g. $85/hr"></div>
+    </div>
+    <div class="form-group"><label>Status</label>
+      <select id="sub-status"><option>Contracted</option><option>Active</option><option>Complete</option><option>Pending</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal('sub-modal')">Cancel</button>
+      <button class="btn" onclick="addSub()">Add Sub</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="phase-modal">
+  <div class="modal">
+    <div class="modal-title">Add Task to Phase</div>
+    <div class="form-group"><label>Phase</label>
+      <select id="task-phase-sel">
+        <option>03 – Framing</option><option>04 – Roofing</option>
+        <option>05 – Rough MEP</option><option>06 – Insulation</option>
+        <option>07 – Drywall</option><option>08 – Finishes</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Task Name</label><input type="text" id="task-name" placeholder="Describe the task..."></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal('phase-modal')">Cancel</button>
+      <button class="btn" onclick="addTask()">Add Task</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- DATA ----
+const phases = [
+  { num: '01', name: 'Site Prep', status: 'complete', dates: 'Mar 1 – Mar 14', tasks: [
+    {t:'Survey & stake lot', done:true},{t:'Clear vegetation', done:true},{t:'Rough grading', done:true},{t:'Temp power hookup', done:true}
+  ]},
+  { num: '02', name: 'Foundation', status: 'complete', dates: 'Mar 15 – Apr 5', tasks: [
+    {t:'Footings excavated', done:true},{t:'Form & pour footings', done:true},{t:'Stem walls poured', done:true},{t:'Waterproofing applied', done:true},{t:'Backfill & compact', done:true}
+  ]},
+  { num: '03', name: 'Framing', status: 'active', dates: 'Apr 6 – May 20', tasks: [
+    {t:'Floor system & subfloor', done:true},{t:'Exterior walls framed', done:true},{t:'Interior walls framed', done:false},{t:'Second floor deck', done:false},{t:'Roof trusses set', done:false}
+  ]},
+  { num: '04', name: 'Roofing', status: 'upcoming', dates: 'May 21 – Jun 10', tasks: [
+    {t:'Sheathing & felt', done:false},{t:'Flashing installed', done:false},{t:'Shingles laid', done:false},{t:'Ridge vent & caps', done:false}
+  ]},
+  { num: '05', name: 'Rough MEP', status: 'upcoming', dates: 'Jun 11 – Jul 15', tasks: [
+    {t:'Rough plumbing', done:false},{t:'Rough electrical', done:false},{t:'HVAC ductwork', done:false},{t:'Inspections passed', done:false}
+  ]},
+  { num: '06', name: 'Insulation', status: 'upcoming', dates: 'Jul 16 – Aug 1', tasks: [
+    {t:'Batt insulation walls', done:false},{t:'Blown attic insulation', done:false},{t:'Vapor barrier', done:false}
+  ]},
+  { num: '07', name: 'Drywall', status: 'upcoming', dates: 'Aug 2 – Sep 5', tasks: [
+    {t:'Hang drywall', done:false},{t:'Tape & mud', done:false},{t:'Sand & prime', done:false}
+  ]},
+  { num: '08', name: 'Finishes', status: 'upcoming', dates: 'Sep 6 – Nov 15', tasks: [
+    {t:'Flooring installed', done:false},{t:'Trim & millwork', done:false},{t:'Kitchen & baths', done:false},{t:'Paint & touch-ups', done:false},{t:'Final inspections', done:false}
+  ]},
+];
+
+const budgetData = [
+  { cat: 'Site Prep & Permits', budgeted: 12000, actual: 11800 },
+  { cat: 'Foundation & Concrete', budgeted: 28000, actual: 29400 },
+  { cat: 'Lumber & Framing', budgeted: 35000, actual: 33200 },
+  { cat: 'Roofing', budgeted: 15000, actual: 0 },
+  { cat: 'Rough Plumbing', budgeted: 12000, actual: 0 },
+  { cat: 'Electrical Rough', budgeted: 10000, actual: 0 },
+  { cat: 'HVAC', budgeted: 18000, actual: 0 },
+  { cat: 'Insulation', budgeted: 8000, actual: 0 },
+  { cat: 'Drywall', budgeted: 14000, actual: 0 },
+  { cat: 'Finishes & Fixtures', budgeted: 48000, actual: 0 },
+  { cat: 'Windows & Doors', budgeted: 10000, actual: 10600 },
+];
+
+const logsData = [
+  { date: 'Jun 12, 2025', weather: '☀ 76°F', phase: 'Framing', notes: 'Completed second floor rim joists and began laying the floor deck. Crew of 4 on site. Lumber delivery from Thompson Supply arrived midday — all materials checked and stacked.', tags: ['framing','lumber','floor-deck'] },
+  { date: 'Jun 11, 2025', weather: '⛅ 68°F', phase: 'Framing', notes: 'Continued exterior wall framing on north and west elevations. Inspector stopped by for an informal walk-through. No issues flagged. Started staging materials for second floor.', tags: ['framing','inspection','exterior-walls'] },
+  { date: 'Jun 9, 2025', weather: '🌧 61°F', phase: 'Framing', notes: 'Rain slowed progress. Only 3 hours of productive work. Wrapped exposed wood with tarps. Reviewed roofing sub bids in afternoon — three quotes received, two within budget.', tags: ['weather-delay','roofing-bids'] },
+  { date: 'Jun 6, 2025', weather: '☀ 80°F', phase: 'Framing', notes: 'Full crew day. Finished all interior partition walls on first floor. Load-bearing walls in kitchen area confirmed with structural drawings.', tags: ['framing','interior-walls','structural'] },
+];
+
+const subsData = [
+  { name: 'Mike Torres', trade: 'Framing Crew Lead', phone: '(541) 882-4401', rate: '$68/hr', status: 'Active', rating: '★★★★★' },
+  { name: 'Pacific Electric Co.', trade: 'Electrician', phone: '(541) 773-0192', rate: 'Contract $18,400', status: 'Contracted', rating: '★★★★☆' },
+  { name: 'Clearwater Plumbing', trade: 'Plumber', phone: '(541) 664-8823', rate: 'Contract $11,200', status: 'Contracted', rating: '★★★★★' },
+  { name: 'Summit Roofing', trade: 'Roofer', phone: '(541) 840-5500', rate: 'Contract $14,600', status: 'Pending', rating: '★★★★☆' },
+  { name: 'Dan Villarreal', trade: 'Concrete / Foundation', phone: '(541) 891-3300', rate: '$75/hr', status: 'Complete', rating: '★★★★★' },
+];
+
+// ---- RENDER ----
+function renderPhases() {
+  const grid = document.getElementById('phase-grid');
+  grid.innerHTML = phases.map((p, pi) => {
+    const done = p.tasks.filter(t => t.done).length;
+    const pct = Math.round(done / p.tasks.length * 100);
+    return `
+    <div class="phase-card ${p.status}">
+      <div class="phase-num">${p.num}</div>
+      <div class="phase-name">${p.name}</div>
+      <div class="phase-dates">${p.dates}</div>
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:4px">
+          <span>${done}/${p.tasks.length} tasks</span><span>${pct}%</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill ${p.status==='complete'?'green':''}" style="width:${pct}%"></div></div>
+      </div>
+      <ul class="task-list">
+        ${p.tasks.map((t, ti) => `
+          <li class="task-item ${t.done?'done':''}" onclick="toggleTask(${pi},${ti})">
+            <div class="checkmark">${t.done ? '✓' : ''}</div>
+            <span>${t.t}</span>
+          </li>
+        `).join('')}
+      </ul>
+    </div>`;
+  }).join('');
+}
+
+function renderBudget() {
+  const tbody = document.getElementById('budget-tbody');
+  tbody.innerHTML = budgetData.map(r => {
+    const v = r.actual - r.budgeted;
+    const vStr = r.actual === 0 ? '—' : (v >= 0 ? `+$${v.toLocaleString()}` : `-$${Math.abs(v).toLocaleString()}`);
+    const badge = r.actual === 0 ? 'badge-gray' : (v <= 0 ? 'badge-green' : 'badge-red');
+    const status = r.actual === 0 ? 'Not started' : (v <= 0 ? 'Under' : 'Over');
+    return `<tr>
+      <td>${r.cat}</td>
+      <td>$${r.budgeted.toLocaleString()}</td>
+      <td>${r.actual === 0 ? '—' : '$'+r.actual.toLocaleString()}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:${r.actual===0?'var(--muted)':v<=0?'var(--green)':'var(--red)'}">${vStr}</td>
+      <td><span class="badge ${badge}">${status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderLogs(data, containerId) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = data.map(l => `
+    <div class="log-entry">
+      <div class="log-meta">
+        <span class="log-date">${l.date} · ${l.phase.toUpperCase()}</span>
+        <span class="log-weather">${l.weather}</span>
+      </div>
+      <div class="log-body">${l.notes}</div>
+      <div class="log-tags">${l.tags.map(t=>`<span class="log-tag">${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+function renderSubs() {
+  const g = document.getElementById('sub-grid');
+  const statusMap = { Active:'badge-green', Contracted:'badge-amber', Complete:'badge-blue', Pending:'badge-gray' };
+  g.innerHTML = subsData.map(s => `
+    <div class="sub-card">
+      <div class="sub-avatar">${s.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div>
+      <div style="flex:1">
+        <div class="sub-name">${s.name}</div>
+        <div class="sub-trade">${s.trade}</div>
+        <div class="sub-contact" style="margin-bottom:6px">${s.phone} · ${s.rate}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span class="badge ${statusMap[s.status]}">${s.status}</span>
+          <span class="sub-rating">${s.rating}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ---- INTERACTIONS ----
+function toggleTask(pi, ti) {
+  phases[pi].tasks[ti].done = !phases[pi].tasks[ti].done;
+  renderPhases();
+}
+
+function addLog() {
+  const date = document.getElementById('log-date').value || 'Today';
+  const weather = document.getElementById('log-weather').value || '—';
+  const phase = document.getElementById('log-phase').value;
+  const notes = document.getElementById('log-notes').value;
+  const tags = document.getElementById('log-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  if (!notes) return;
+  const d = new Date(date);
+  const fmt = date ? d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : 'Today';
+  logsData.unshift({ date: fmt, weather: weather, phase, notes, tags });
+  renderLogs(logsData.slice(0,3), 'overview-logs');
+  renderLogs(logsData, 'all-logs');
+  closeModal('log-modal');
+  document.getElementById('log-notes').value = '';
+  document.getElementById('log-tags').value = '';
+  document.getElementById('log-weather').value = '';
+}
+
+function addExpense() {
+  const cat = document.getElementById('exp-cat').value;
+  const budget = parseFloat(document.getElementById('exp-budget').value) || 0;
+  const actual = parseFloat(document.getElementById('exp-actual').value) || 0;
+  if (!cat) return;
+  budgetData.push({ cat, budgeted: budget, actual });
+  renderBudget();
+  closeModal('budget-modal');
+  document.getElementById('exp-cat').value = '';
+  document.getElementById('exp-budget').value = '';
+  document.getElementById('exp-actual').value = '';
+}
+
+function addSub() {
+  const name = document.getElementById('sub-name').value;
+  const trade = document.getElementById('sub-trade').value;
+  const phone = document.getElementById('sub-phone').value;
+  const rate = document.getElementById('sub-rate').value;
+  const status = document.getElementById('sub-status').value;
+  if (!name) return;
+  subsData.push({ name, trade, phone, rate, status, rating: '★★★★☆' });
+  renderSubs();
+  closeModal('sub-modal');
+}
+
+function addTask() {
+  const phaseStr = document.getElementById('task-phase-sel').value;
+  const taskName = document.getElementById('task-name').value;
+  if (!taskName) return;
+  const pi = phases.findIndex(p => phaseStr.includes(p.name));
+  if (pi >= 0) phases[pi].tasks.push({ t: taskName, done: false });
+  renderPhases();
+  closeModal('phase-modal');
+  document.getElementById('task-name').value = '';
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); }));
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${name}')"]`).classList.add('active');
+  document.getElementById(`panel-${name}`).classList.add('active');
+}
+
+// Set today's date in log form
+document.getElementById('log-date').value = new Date().toISOString().split('T')[0];
+
+// Init renders
+renderPhases();
+renderBudget();
+renderLogs(logsData.slice(0, 3), 'overview-logs');
+renderLogs(logsData, 'all-logs');
+renderSubs();
+</script>
+</body>
+</html>
